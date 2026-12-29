@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EmployeeSystem 機能別仕様 v2",
+  "$defs": {
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["版", "承認日", "承認根拠", "回答", "照合値"],
+      "properties": {
+        "版": {"$ref": "#/$defs/text"},
+        "承認日": {"$ref": "#/$defs/text"},
+        "承認根拠": {"$ref": "#/$defs/text"},
+        "回答": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["質問ID", "状態", "回答または対象外理由", "根拠"],
+            "properties": {
+              "質問ID": {"type": "string", "pattern": "^[RBDT]Q[0-9]{2}$"},
+              "状態": {"type": "string", "enum": ["確定", "対象外"]},
+              "回答または対象外理由": {"$ref": "#/$defs/text"},
+              "根拠": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "照合値": {"type":"string", "pattern":"^([a-f0-9]{64}|記録前)$"}
+      }
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 2000
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "feature",
+    "name",
+    "purpose",
+    "scope",
+    "confirmed",
+    "reviews",
+    "history",
+    "requirements"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements"],
+      "properties": {
+        "requirements": {"$ref": "#/$defs/review"},
+        "basic-design": {"$ref": "#/$defs/review"},
+        "design": {"$ref": "#/$defs/review"},
+        "test": {"$ref": "#/$defs/review"}
+      }
+    },
+    "feature": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 48
+    },
+    "purpose": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 2000
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 2000
+    },
+    "confirmed": {
+      "const": true
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "版",
+          "変更日",
+          "変更内容"
+        ],
+        "properties": {
+          "版": {
+            "$ref": "#/$defs/text"
+          },
+          "変更日": {
+            "$ref": "#/$defs/text"
+          },
+          "変更内容": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "title": "要件定義書",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "要件一覧",
+        "業務ルール",
+        "決定履歴"
+      ],
+      "properties": {
+        "要件一覧": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "分類",
+              "利用者と前提",
+              "要求内容",
+              "受入条件"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "分類": {
+                "$ref": "#/$defs/text"
+              },
+              "利用者と前提": {
+                "$ref": "#/$defs/text"
+              },
+              "要求内容": {
+                "$ref": "#/$defs/text"
+              },
+              "受入条件": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "業務ルール": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "適用条件",
+              "ルール",
+              "例外時の扱い"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "適用条件": {
+                "$ref": "#/$defs/text"
+              },
+              "ルール": {
+                "$ref": "#/$defs/text"
+              },
+              "例外時の扱い": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "決定履歴": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "論点",
+              "決定事項",
+              "根拠"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "論点": {
+                "$ref": "#/$defs/text"
+              },
+              "決定事項": {
+                "$ref": "#/$defs/text"
+              },
+              "根拠": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "basic-design": {
+      "title": "基本設計書",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "業務フロー",
+        "画面遷移",
+        "画面項目",
+        "権限",
+        "データ連携"
+      ],
+      "properties": {
+        "業務フロー": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "利用者",
+              "開始条件",
+              "操作の流れ",
+              "完了条件",
+              "例外時の動作"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "利用者": {
+                "$ref": "#/$defs/text"
+              },
+              "開始条件": {
+                "$ref": "#/$defs/text"
+              },
+              "操作の流れ": {
+                "$ref": "#/$defs/text"
+              },
+              "完了条件": {
+                "$ref": "#/$defs/text"
+              },
+              "例外時の動作": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "画面遷移": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "画面名",
+              "操作",
+              "遷移先",
+              "失敗時の表示"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "画面名": {
+                "$ref": "#/$defs/text"
+              },
+              "操作": {
+                "$ref": "#/$defs/text"
+              },
+              "遷移先": {
+                "$ref": "#/$defs/text"
+              },
+              "失敗時の表示": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "画面項目": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "画面名",
+              "項目ID",
+              "項目名",
+              "配置と表示",
+              "入力条件"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "画面名": {
+                "$ref": "#/$defs/text"
+              },
+              "項目ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "項目名": {
+                "$ref": "#/$defs/text"
+              },
+              "配置と表示": {
+                "$ref": "#/$defs/text"
+              },
+              "入力条件": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "権限": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "利用者区分",
+              "許可する操作",
+              "データ範囲",
+              "権限外の動作"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "利用者区分": {
+                "$ref": "#/$defs/text"
+              },
+              "許可する操作": {
+                "$ref": "#/$defs/text"
+              },
+              "データ範囲": {
+                "$ref": "#/$defs/text"
+              },
+              "権限外の動作": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "データ連携": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "対象データ",
+              "入出力と状態変化",
+              "整合性の条件"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "対象データ": {
+                "$ref": "#/$defs/text"
+              },
+              "入出力と状態変化": {
+                "$ref": "#/$defs/text"
+              },
+              "整合性の条件": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "design": {
+      "title": "詳細設計書",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "処理詳細",
+        "入力検証",
+        "DBアクセス",
+        "受入観点"
+      ],
+      "properties": {
+        "処理詳細": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "操作とURL",
+              "担当クラスとメソッド",
+              "権限と対象",
+              "処理順と分岐",
+              "成功時の遷移",
+              "例外処理"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "操作とURL": {
+                "$ref": "#/$defs/text"
+              },
+              "担当クラスとメソッド": {
+                "$ref": "#/$defs/text"
+              },
+              "権限と対象": {
+                "$ref": "#/$defs/text"
+              },
+              "処理順と分岐": {
+                "$ref": "#/$defs/text"
+              },
+              "成功時の遷移": {
+                "$ref": "#/$defs/text"
+              },
+              "例外処理": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "入力検証": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "画面名",
+              "項目ID",
+              "物理名",
+              "型と桁数",
+              "初期値と選択肢",
+              "必須条件と検証規則",
+              "エラー表示"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "画面名": {
+                "$ref": "#/$defs/text"
+              },
+              "項目ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "物理名": {
+                "$ref": "#/$defs/text"
+              },
+              "型と桁数": {
+                "$ref": "#/$defs/text"
+              },
+              "初期値と選択肢": {
+                "$ref": "#/$defs/text"
+              },
+              "必須条件と検証規則": {
+                "$ref": "#/$defs/text"
+              },
+              "エラー表示": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "DBアクセス": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "Mapper識別子",
+              "対象と操作",
+              "条件と更新値",
+              "トランザクションと競合対策"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "Mapper識別子": {
+                "$ref": "#/$defs/text"
+              },
+              "対象と操作": {
+                "$ref": "#/$defs/text"
+              },
+              "条件と更新値": {
+                "$ref": "#/$defs/text"
+              },
+              "トランザクションと競合対策": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "受入観点": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "要件ID",
+              "ケース",
+              "前提と操作",
+              "期待結果"
+            ],
+            "properties": {
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "ケース": {
+                "$ref": "#/$defs/text"
+              },
+              "前提と操作": {
+                "$ref": "#/$defs/text"
+              },
+              "期待結果": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "test": {
+      "title": "テスト仕様書",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "テストケース",
+        "テスト環境",
+        "実行記録",
+        "残課題"
+      ],
+      "properties": {
+        "テストケース": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ケースID",
+              "要件ID",
+              "観点",
+              "前提と入力",
+              "操作手順",
+              "期待結果と確認方法"
+            ],
+            "properties": {
+              "ケースID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "要件ID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "観点": {
+                "$ref": "#/$defs/text"
+              },
+              "前提と入力": {
+                "$ref": "#/$defs/text"
+              },
+              "操作手順": {
+                "$ref": "#/$defs/text"
+              },
+              "期待結果と確認方法": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "テスト環境": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "環境",
+              "初期データ",
+              "復元方法"
+            ],
+            "properties": {
+              "環境": {
+                "$ref": "#/$defs/text"
+              },
+              "初期データ": {
+                "$ref": "#/$defs/text"
+              },
+              "復元方法": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "実行記録": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ケースID",
+              "実施日時と対象版",
+              "証跡",
+              "実測結果",
+              "判定",
+              "備考"
+            ],
+            "properties": {
+              "ケースID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "実施日時と対象版": {
+                "$ref": "#/$defs/text"
+              },
+              "証跡": {
+                "$ref": "#/$defs/text"
+              },
+              "実測結果": {
+                "$ref": "#/$defs/text"
+              },
+              "判定": {
+                "type": "string",
+                "enum": [
+                  "合格",
+                  "不合格",
+                  "未実施",
+                  "判定保留"
+                ]
+              },
+              "備考": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "残課題": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ケースID",
+              "課題",
+              "対応方針"
+            ],
+            "properties": {
+              "ケースID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+              },
+              "課題": {
+                "$ref": "#/$defs/text"
+              },
+              "対応方針": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "design": [
+      "basic-design"
+    ],
+    "test": [
+      "design"
+    ]
+  }
+}
