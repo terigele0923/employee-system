@@ -17,7 +17,7 @@ jobs:
           MYSQL_USER: ci_user
           MYSQL_PASSWORD: ci_test_only
         ports:
-          - 3306/tcp
+          - '3306'
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
           --health-interval=5s
